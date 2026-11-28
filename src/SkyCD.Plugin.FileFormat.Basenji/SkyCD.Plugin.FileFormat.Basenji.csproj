@@ -15,9 +15,9 @@
         <AssemblyTitle>Basenji Volume Database</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.0</Version>
+        <Version>0.1.1</Version>
         <PackageId>SkyCD.Plugin.FileFormat.Basenji</PackageId>
-        <Description>Import Basenji volume databases (.vdb). Original application https://github.com/pulb/basenji</Description>
+        <Description>Import Basenji volume databases (.vdb).</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.Basenji</PackageProjectUrl>
