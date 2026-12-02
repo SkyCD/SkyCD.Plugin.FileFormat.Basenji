@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using SkyCD.Plugin.FileFormat.Basenji.Exceptions;
@@ -70,8 +71,32 @@ public sealed class BasenjiVdbParserTests
         var media2Props = media2["properties"] as System.Collections.Generic.Dictionary<string, object?>;
         Assert.NotNull(media2Props);
         Assert.Equal("AudioCd", media2Props["VolumeType"]);
-        Assert.Equal("3600", media2Props["Duration"]);
+        Assert.Equal("425", media2Props["Duration"]);
         Assert.Equal("2", media2Props["Tracks"]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Parse_WithAudioCd_StoresTrackDurationsWithoutAddingToByteSizes(bool legacyAudioItemTypes)
+    {
+        using var stream = new MemoryStream(BasenjiTestHelper.CreateSampleVdbBytes(legacyAudioItemTypes));
+
+        var doc = BasenjiVdbParser.Parse(stream);
+
+        Assert.Equal(10485760L, doc.Summary.TotalSizeBytes);
+        var tracks = doc.Rows.Where(row => Equals(row["parentId"], "media:2"));
+        Assert.Collection(tracks, track => AssertAudioTrack(track, "Track 01", "180"),
+            track => AssertAudioTrack(track, "Track 02", "245"));
+    }
+
+    private static void AssertAudioTrack(Dictionary<string, object?> track, string name, string duration)
+    {
+        Assert.Equal(name, track["name"]);
+        Assert.Equal("file", track["kind"]);
+        Assert.Equal("0", track["sizeBytes"]);
+        var properties = Assert.IsType<Dictionary<string, object?>>(track["properties"]);
+        Assert.Equal(duration, properties["Duration"]);
     }
 
     [Fact]
