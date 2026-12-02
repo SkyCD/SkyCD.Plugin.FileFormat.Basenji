@@ -7,7 +7,7 @@ namespace SkyCD.Plugin.FileFormat.Basenji.Tests;
 
 public static class BasenjiTestHelper
 {
-    public static byte[] CreateSampleVdbBytes()
+    public static byte[] CreateSampleVdbBytes(bool legacyAudioItemTypes = false)
     {
         using var workspace = new TestWorkspace();
         var tempFile = workspace.GetPath($"sample-{Guid.NewGuid():N}.vdb");
@@ -86,7 +86,7 @@ public static class BasenjiTestHelper
                     'rock, audio',
                     2,
                     0,
-                    3600
+                    425
                 );
 
                 CREATE TABLE Items (
@@ -130,19 +130,21 @@ public static class BasenjiTestHelper
 
                 -- Root item for Volume 2 (Audio CD)
                 INSERT INTO Items VALUES (
-                    2, 1, -1, 0, '', '', '', '', '', '', 1, '', '2024-05-12 14:00:00', -1, 0
+                    2, 1, -1, $audioRootType, '', '', '', '', '', '', 1, '', '2024-05-12 14:00:00', -1, 0
                 );
 
                 -- Track 1 for Volume 2
                 INSERT INTO Items VALUES (
-                    2, 2, 1, 4, 'Track 01', 'audio/x-cda', '[5:8:3:7]The BandTrack 1', 'Intro track', 'cda', '', 0, 'Track01', '2024-05-12 14:00:00', -1, 1800
+                    2, 2, 1, $audioTrackType, 'Track 01', 'audio/x-cda', '[5:8:3:7]The BandTrack 1', 'Intro track', 'cda', '', 0, 'Track01', '2024-05-12 14:00:00', -1, 180
                 );
 
                 -- Track 2 for Volume 2
                 INSERT INTO Items VALUES (
-                    2, 3, 1, 4, 'Track 02', 'audio/x-cda', '[5:8:3:7]The BandTrack 2', 'Outro track', 'cda', '', 0, 'Track02', '2024-05-12 14:00:00', -1, 1800
+                    2, 3, 1, $audioTrackType, 'Track 02', 'audio/x-cda', '[5:8:3:7]The BandTrack 2', 'Outro track', 'cda', '', 0, 'Track02', '2024-05-12 14:00:00', -1, 245
                 );
                 """;
+            command.Parameters.AddWithValue("$audioRootType", legacyAudioItemTypes ? 0 : 2);
+            command.Parameters.AddWithValue("$audioTrackType", legacyAudioItemTypes ? 4 : 3);
             command.ExecuteNonQuery();
         }
 

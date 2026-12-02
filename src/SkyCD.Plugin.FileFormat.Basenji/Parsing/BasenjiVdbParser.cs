@@ -17,6 +17,11 @@ namespace SkyCD.Plugin.FileFormat.Basenji.Parsing;
 public static class BasenjiVdbParser
 {
     public const int MaxSupportedVersion = 4;
+    private const int AudioCdVolumeType = 1;
+    private const int AudioCdRootItemType = 2;
+    private const int AudioTrackItemType = 3;
+    private const int LegacyAudioTrackItemType = 4;
+    private const int LegacySymlinkItemType = 3;
     private static readonly byte[] SqliteHeader = Encoding.ASCII.GetBytes("SQLite format 3\0");
 
     public static BasenjiVdbReportDocument Parse(
@@ -285,11 +290,12 @@ public static class BasenjiVdbParser
 
         foreach (var vol in volumes)
         {
+            var isAudioCd = vol.VolumeType == AudioCdVolumeType;
             var volumeNodeId = $"media:{vol.VolumeId}";
             var volumeProps = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
             {
                 ["VolumeId"] = vol.VolumeId.ToString(CultureInfo.InvariantCulture),
-                ["VolumeType"] = vol.VolumeType == 1 ? "AudioCd" : "FileSystem",
+                ["VolumeType"] = isAudioCd ? "AudioCd" : "FileSystem",
                 ["DriveType"] = MapDriveType(vol.DriveType),
                 ["IsHashed"] = vol.IsHashed ? "true" : "false",
                 ["FilesCount"] = vol.Files.ToString(CultureInfo.InvariantCulture),
@@ -341,13 +347,13 @@ public static class BasenjiVdbParser
                 volumeProps["DateModified"] = vol.Added;
             }
 
-            if (vol.VolumeType == 1)
+            if (isAudioCd)
             {
                 volumeProps["Tracks"] = vol.Files.ToString(CultureInfo.InvariantCulture);
                 volumeProps["Duration"] = vol.Size.ToString(CultureInfo.InvariantCulture);
             }
 
-            var volSize = vol.VolumeType == 1 ? 0L : vol.Size;
+            var volSize = isAudioCd ? 0L : vol.Size;
 
             var volumeRow = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
             {
@@ -395,7 +401,9 @@ public static class BasenjiVdbParser
                     continue; // Skip root item as it maps to the volume media node
                 }
 
-                var isFolder = item.ItemType == 0 || item.ItemType == 2 || item.IsContainer;
+                var isAudioTrack = isAudioCd && item.ItemType is AudioTrackItemType or LegacyAudioTrackItemType;
+                var isLegacySymlink = !isAudioCd && item.ItemType == LegacySymlinkItemType;
+                var isFolder = item.ItemType == 0 || item.ItemType == AudioCdRootItemType || item.IsContainer;
                 if (isFolder)
                 {
                     dirCount++;
@@ -403,7 +411,7 @@ public static class BasenjiVdbParser
                 else
                 {
                     fileCount++;
-                    totalSizeBytes += item.Size;
+                    totalSizeBytes += isAudioTrack ? 0L : item.Size;
                 }
 
                 var itemNodeId = $"item:{vol.VolumeId}_{item.ItemId}";
@@ -450,14 +458,9 @@ public static class BasenjiVdbParser
                     itemProps["DateCreated"] = item.LastWriteTime;
                 }
 
-                if (item.ItemType == 3 && item.SymLinkTargetId >= 0)
+                if (isLegacySymlink && item.SymLinkTargetId >= 0)
                 {
                     itemProps["SymLinkTargetId"] = item.SymLinkTargetId.ToString(CultureInfo.InvariantCulture);
-                }
-
-                if (item.ItemType == 4) // Audio track
-                {
-                    itemProps["Duration"] = item.Size.ToString(CultureInfo.InvariantCulture);
                 }
 
                 if (!string.IsNullOrWhiteSpace(item.MetaData))
@@ -465,7 +468,12 @@ public static class BasenjiVdbParser
                     BasenjiMetadataExtractor.ExtractMetadata(item.MetaData, itemProps);
                 }
 
-                var itemSize = (item.ItemType == 3) ? 0L : item.Size;
+                if (isAudioTrack)
+                {
+                    itemProps["Duration"] = item.Size.ToString(CultureInfo.InvariantCulture);
+                }
+
+                var itemSize = isAudioTrack || isLegacySymlink ? 0L : item.Size;
 
                 var itemRow = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
                 {
