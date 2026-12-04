@@ -15,7 +15,7 @@
         <AssemblyTitle>Basenji Volume Database</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.2</Version>
+        <Version>0.1.3</Version>
         <PackageId>SkyCD.Plugin.FileFormat.Basenji</PackageId>
         <Description>Import Basenji volume databases (.vdb).</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
