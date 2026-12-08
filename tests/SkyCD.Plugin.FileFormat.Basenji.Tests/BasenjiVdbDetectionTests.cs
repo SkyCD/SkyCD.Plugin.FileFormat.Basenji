@@ -8,7 +8,7 @@ public sealed class BasenjiVdbDetectionTests
     [Fact]
     public void SupportedFormat_MatchesDescriptor()
     {
-        var plugin = new BasenjiVdbPlugin();
+        var plugin = new BasenjiVdbPlugin(TestTemporaryFiles.Instance);
 
         Assert.Equal("basenji-vdb", plugin.SupportedFormat.FormatId);
         Assert.Contains(".vdb", plugin.SupportedFormat.Extensions);
@@ -19,7 +19,7 @@ public sealed class BasenjiVdbDetectionTests
     [Fact]
     public void CanHandleContent_WithValidVdbBytes_ReturnsTrue()
     {
-        var plugin = new BasenjiVdbPlugin();
+        var plugin = new BasenjiVdbPlugin(TestTemporaryFiles.Instance);
         var bytes = BasenjiTestHelper.CreateSampleVdbBytes();
         using var stream = new MemoryStream(bytes);
 
@@ -31,7 +31,7 @@ public sealed class BasenjiVdbDetectionTests
     [Fact]
     public void CanHandleContent_WithoutFileName_InspectsContentAndReturnsTrue()
     {
-        var plugin = new BasenjiVdbPlugin();
+        var plugin = new BasenjiVdbPlugin(TestTemporaryFiles.Instance);
         var bytes = BasenjiTestHelper.CreateSampleVdbBytes();
         using var stream = new MemoryStream(bytes);
 
@@ -43,7 +43,7 @@ public sealed class BasenjiVdbDetectionTests
     [Fact]
     public void CanHandleContent_WithNonSqliteBytes_ReturnsFalse()
     {
-        var plugin = new BasenjiVdbPlugin();
+        var plugin = new BasenjiVdbPlugin(TestTemporaryFiles.Instance);
         using var stream = new MemoryStream([1, 2, 3, 4, 5, 6, 7, 8]);
 
         var canHandle = plugin.CanHandleContent(stream, "test.txt");
@@ -54,7 +54,7 @@ public sealed class BasenjiVdbDetectionTests
     [Fact]
     public void CanHandleContent_PreservesStreamPosition()
     {
-        var plugin = new BasenjiVdbPlugin();
+        var plugin = new BasenjiVdbPlugin(TestTemporaryFiles.Instance);
         var bytes = BasenjiTestHelper.CreateSampleVdbBytes();
         using var stream = new MemoryStream(bytes);
         stream.Position = 10;
