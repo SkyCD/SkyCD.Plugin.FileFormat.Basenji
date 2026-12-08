@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using System;
 using System.IO;
 using System.Text;
@@ -11,7 +12,7 @@ namespace SkyCD.Plugin.FileFormat.Basenji;
 /// <summary>
 /// File format capability plugin for importing Basenji .vdb (Volume Database) catalogs.
 /// </summary>
-public sealed class BasenjiVdbPlugin : IFileFormatPluginCapability, IContentAwareFileFormatCapability
+public sealed class BasenjiVdbPlugin(IPluginTemporaryFileService temporaryFiles) : IFileFormatPluginCapability, IContentAwareFileFormatCapability
 {
     private static readonly byte[] SqliteHeader = Encoding.ASCII.GetBytes("SQLite format 3\0");
 
@@ -87,6 +88,7 @@ public sealed class BasenjiVdbPlugin : IFileFormatPluginCapability, IContentAwar
         try
         {
             var document = BasenjiVdbParser.Parse(
+                temporaryFiles,
                 request.Source,
                 request.Progress,
                 cancellationToken);
