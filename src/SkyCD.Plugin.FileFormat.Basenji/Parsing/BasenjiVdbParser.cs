@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.SDK.Services;
 using System;
 using System.Collections.Generic;
@@ -344,14 +345,14 @@ public static class BasenjiVdbParser
             if (!string.IsNullOrWhiteSpace(vol.Added))
             {
                 volumeProps["DateAdded"] = vol.Added;
-                volumeProps["DateCreated"] = vol.Added;
-                volumeProps["DateModified"] = vol.Added;
+                volumeProps[KnownPropertyKeys.CreationTime] = vol.Added;
+                volumeProps[KnownPropertyKeys.LastWriteTime] = vol.Added;
             }
 
             if (isAudioCd)
             {
                 volumeProps["Tracks"] = vol.Files.ToString(CultureInfo.InvariantCulture);
-                volumeProps["Duration"] = vol.Size.ToString(CultureInfo.InvariantCulture);
+                volumeProps[KnownPropertyKeys.Duration] = vol.Size.ToString(CultureInfo.InvariantCulture);
             }
 
             var volSize = isAudioCd ? 0L : vol.Size;
@@ -428,7 +429,7 @@ public static class BasenjiVdbParser
 
                 if (!string.IsNullOrWhiteSpace(item.MimeType))
                 {
-                    itemProps["MimeType"] = item.MimeType;
+                    itemProps[KnownPropertyKeys.MimeType] = item.MimeType;
                 }
 
                 if (!string.IsNullOrWhiteSpace(item.Note))
@@ -455,8 +456,8 @@ public static class BasenjiVdbParser
 
                 if (!string.IsNullOrWhiteSpace(item.LastWriteTime))
                 {
-                    itemProps["DateModified"] = item.LastWriteTime;
-                    itemProps["DateCreated"] = item.LastWriteTime;
+                    itemProps[KnownPropertyKeys.LastWriteTime] = item.LastWriteTime;
+                    itemProps[KnownPropertyKeys.CreationTime] = item.LastWriteTime;
                 }
 
                 if (isLegacySymlink && item.SymLinkTargetId >= 0)
@@ -471,7 +472,7 @@ public static class BasenjiVdbParser
 
                 if (isAudioTrack)
                 {
-                    itemProps["Duration"] = item.Size.ToString(CultureInfo.InvariantCulture);
+                    itemProps[KnownPropertyKeys.Duration] = item.Size.ToString(CultureInfo.InvariantCulture);
                 }
 
                 var itemSize = isAudioTrack || isLegacySymlink ? 0L : item.Size;

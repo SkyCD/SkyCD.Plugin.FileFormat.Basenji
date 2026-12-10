@@ -1,3 +1,5 @@
+using System.Threading.Tasks;
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,6 +11,28 @@ namespace SkyCD.Plugin.FileFormat.Basenji.Tests;
 
 public sealed class BasenjiVdbParserTests
 {
+    [Fact]
+    public async Task ReadRecordsPublishesCanonicalFileMetadata()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllBytesAsync(path, BasenjiTestHelper.CreateSampleVdbBytes());
+            var plugin = new BasenjiVdbPlugin(TestTemporaryFiles.Instance);
+            var result = plugin.ReadAsync(path);
+            var records = await result.Records.ToListAsync();
+
+            var pdf = Assert.Single(records, record => record.Name == "report.pdf");
+            Assert.Equal("application/pdf", pdf.Properties[KnownPropertyKeys.MimeType]);
+            Assert.Contains(KnownPropertyKeys.LastWriteTime, pdf.Properties.Keys);
+            Assert.Contains("importSummary", result.Metadata.Keys);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [Fact]
     public void Parse_WithSampleVdb_ReconstructsNodesAndSummary()
     {
@@ -50,7 +74,7 @@ public sealed class BasenjiVdbParserTests
         Assert.Equal("item:1_2", pdf["parentId"]);
         var pdfProps = pdf["properties"] as System.Collections.Generic.Dictionary<string, object?>;
         Assert.NotNull(pdfProps);
-        Assert.Equal("application/pdf", pdfProps["MimeType"]);
+        Assert.Equal("application/pdf", pdfProps[KnownPropertyKeys.MimeType]);
         Assert.Equal("hash-md5-1234", pdfProps["Hash"]);
 
         // Find song.mp3 with metadata
@@ -71,7 +95,7 @@ public sealed class BasenjiVdbParserTests
         var media2Props = media2["properties"] as System.Collections.Generic.Dictionary<string, object?>;
         Assert.NotNull(media2Props);
         Assert.Equal("AudioCd", media2Props["VolumeType"]);
-        Assert.Equal("425", media2Props["Duration"]);
+        Assert.Equal("425", media2Props[KnownPropertyKeys.Duration]);
         Assert.Equal("2", media2Props["Tracks"]);
     }
 
@@ -96,7 +120,7 @@ public sealed class BasenjiVdbParserTests
         Assert.Equal("file", track["kind"]);
         Assert.Equal("0", track["sizeBytes"]);
         var properties = Assert.IsType<Dictionary<string, object?>>(track["properties"]);
-        Assert.Equal(duration, properties["Duration"]);
+        Assert.Equal(duration, properties[KnownPropertyKeys.Duration]);
     }
 
     [Fact]

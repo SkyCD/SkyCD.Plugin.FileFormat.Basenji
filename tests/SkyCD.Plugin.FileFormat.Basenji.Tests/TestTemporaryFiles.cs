@@ -7,6 +7,9 @@ internal sealed class TestTemporaryFiles : IPluginTemporaryFileService
 {
     internal static TestTemporaryFiles Instance { get; } = new();
 
+    public IPluginTemporaryDirectoryLease CreateDirectory(string? parentDirectory = null) =>
+        throw new System.NotSupportedException();
+
     public IPluginTemporaryFileLease Create(string fileName) =>
         new FileLease(Directory.CreateTempSubdirectory(), fileName);
 
