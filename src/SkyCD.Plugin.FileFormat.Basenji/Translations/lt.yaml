@@ -1,0 +1,14 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        basenji:
+          exceptions:
+            basenji_unsupported_version_exception: "„Basenji“ katalogo versija nepalaikoma. Palaikomos versijos iki 4 imtinai."
+            basenji_non_seekable_stream_exception: "„Basenji“ katalogą reikia atverti iš srauto, kuriame galima keisti skaitymo vietą."
+            basenji_missing_tables_exception: "„Basenji“ kataloge trūksta privalomų lentelių."
+            basenji_invalid_sqlite_header_exception: "„Basenji“ katalogo SQLite antraštė netinkama."
+            basenji_truncated_file_exception: "„Basenji“ katalogas tuščias arba nebaigtas."
+            basenji_empty_catalog_exception: "„Basenji“ kataloge nėra tomų."
+            basenji_sqlite_read_exception: "SQLite nepavyko perskaityti „Basenji“ katalogo."
+            basenji_missing_database_properties_exception: "„Basenji“ kataloge nėra privalomų duomenų bazės savybių."
