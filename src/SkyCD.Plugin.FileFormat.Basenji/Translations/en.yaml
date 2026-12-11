@@ -1,0 +1,14 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        basenji:
+          exceptions:
+            basenji_unsupported_version_exception: "Unsupported Basenji catalog version. Supported versions are up to 4."
+            basenji_non_seekable_stream_exception: "The Basenji catalog must be opened from a seekable stream."
+            basenji_missing_tables_exception: "The Basenji catalog is missing required tables."
+            basenji_invalid_sqlite_header_exception: "The Basenji catalog has an invalid SQLite header."
+            basenji_truncated_file_exception: "The Basenji catalog is empty or incomplete."
+            basenji_empty_catalog_exception: "The Basenji catalog contains no volumes."
+            basenji_sqlite_read_exception: "SQLite could not read the Basenji catalog."
+            basenji_missing_database_properties_exception: "The Basenji catalog does not contain its required database properties."
