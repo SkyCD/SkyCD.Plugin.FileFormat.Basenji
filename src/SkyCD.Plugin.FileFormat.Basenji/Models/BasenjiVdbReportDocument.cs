@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using SkyCD.SDK.Capabilities.Catalog;
 
 namespace SkyCD.Plugin.FileFormat.Basenji.Models;
 
@@ -7,12 +8,12 @@ namespace SkyCD.Plugin.FileFormat.Basenji.Models;
 /// Structured document representing a Basenji .vdb catalog import, containing
 /// both reconstructed catalog nodes and the execution summary.
 /// </summary>
-public sealed class BasenjiVdbReportDocument : IReadOnlyList<Dictionary<string, object?>>
+public sealed class BasenjiVdbReportDocument : IReadOnlyList<CatalogRecord>
 {
-    private readonly IReadOnlyList<Dictionary<string, object?>> rows;
+    private readonly IReadOnlyList<CatalogRecord> rows;
 
     public BasenjiVdbReportDocument(
-        IReadOnlyList<Dictionary<string, object?>> rows,
+        IReadOnlyList<CatalogRecord> rows,
         BasenjiVdbImportSummary summary)
     {
         this.rows = rows;
@@ -25,15 +26,15 @@ public sealed class BasenjiVdbReportDocument : IReadOnlyList<Dictionary<string, 
     public BasenjiVdbImportSummary Summary { get; }
 
     /// <summary>
-    /// Gets the reconstructed node dictionaries.
+    /// Gets the reconstructed catalog records.
     /// </summary>
-    public IReadOnlyList<Dictionary<string, object?>> Rows => rows;
+    public IReadOnlyList<CatalogRecord> Rows => rows;
 
     public int Count => rows.Count;
 
-    public Dictionary<string, object?> this[int index] => rows[index];
+    public CatalogRecord this[int index] => rows[index];
 
-    public IEnumerator<Dictionary<string, object?>> GetEnumerator() => rows.GetEnumerator();
+    public IEnumerator<CatalogRecord> GetEnumerator() => rows.GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => rows.GetEnumerator();
 }

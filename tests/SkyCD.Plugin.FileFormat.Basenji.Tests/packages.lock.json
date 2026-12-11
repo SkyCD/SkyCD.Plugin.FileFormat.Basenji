@@ -31,9 +31,9 @@
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.36, 3.0.0-alpha.36]",
-        "resolved": "3.0.0-alpha.36",
-        "contentHash": "eM3j0X92lqPoB8WXZi8QtnJ75vSRPwb8qXxfuI2DM2YQ2lGuTUAglGCT4mmBKY/sTb78v+hL+w1XqSE6VkXHOw=="
+        "requested": "[3.0.0-alpha.63, 3.0.0-alpha.63]",
+        "resolved": "3.0.0-alpha.63",
+        "contentHash": "fMl7PozpDq2iVyfJet3F1agN6p8BJBj9W4sq/ZNqJ+OrpCg2o8DpeVLIr7koH+1/Ro64OqBt29931FZORkQ7NA=="
       },
       "SkyCD.Testing": {
         "type": "Direct",
@@ -173,7 +173,7 @@
         "dependencies": {
           "Microsoft.Data.Sqlite": "[11.0.0, )",
           "SQLitePCLRaw.lib.e_sqlite3": "[2.1.14, )",
-          "SkyCD.SDK": "[3.0.0-alpha.36, 3.0.0-alpha.36]"
+          "SkyCD.SDK": "[3.0.0-alpha.63, 3.0.0-alpha.63]"
         }
       }
     }

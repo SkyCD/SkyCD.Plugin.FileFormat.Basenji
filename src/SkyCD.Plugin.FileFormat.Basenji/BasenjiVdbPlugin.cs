@@ -1,9 +1,12 @@
 using SkyCD.SDK.Services;
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.FileFormats;
 using SkyCD.Plugin.FileFormat.Basenji.Parsing;
 
@@ -12,7 +15,7 @@ namespace SkyCD.Plugin.FileFormat.Basenji;
 /// <summary>
 /// File format capability plugin for importing Basenji .vdb (Volume Database) catalogs.
 /// </summary>
-public sealed class BasenjiVdbPlugin(IPluginTemporaryFileService temporaryFiles) : IFileFormatPluginCapability, IContentAwareFileFormatCapability
+public sealed class BasenjiVdbPlugin(IPluginTemporaryFileService temporaryFiles) : IFileReader, IContentAwareFileFormatCapability
 {
     private static readonly byte[] SqliteHeader = Encoding.ASCII.GetBytes("SQLite format 3\0");
 
@@ -81,46 +84,25 @@ public sealed class BasenjiVdbPlugin(IPluginTemporaryFileService temporaryFiles)
         }
     }
 
-    public Task<FileFormatReadResult> ReadAsync(
-        FileFormatReadRequest request,
-        CancellationToken cancellationToken = default)
+    public FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var document = BasenjiVdbParser.Parse(
-                temporaryFiles,
-                request.Source,
-                request.Progress,
-                cancellationToken);
-
-            return Task.FromResult(new FileFormatReadResult
-            {
-                Success = true,
-                Payload = document
-            });
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception exception)
-        {
-            return Task.FromResult(new FileFormatReadResult
-            {
-                Success = false,
-                Error = exception.Message
-            });
-        }
+        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal);
+        return new FileReadResult(ReadRecordsAsync(sourcePath, metadata, cancellationToken), metadata);
     }
 
-    public Task<FileFormatWriteResult> WriteAsync(
-        FileFormatWriteRequest request,
-        CancellationToken cancellationToken = default)
+    private async IAsyncEnumerable<CatalogRecord> ReadRecordsAsync(string path,
+        Dictionary<string, object?> metadata, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        return Task.FromResult(new FileFormatWriteResult
+        cancellationToken.ThrowIfCancellationRequested();
+        await using var source = File.OpenRead(path);
+        var document = await Task.Run(() => BasenjiVdbParser.Parse(temporaryFiles, source,
+            cancellationToken: cancellationToken), cancellationToken).ConfigureAwait(false);
+        foreach (var row in document.Rows)
         {
-            Success = false,
-            Error = "Basenji (.vdb) export is not supported. Format is read-only."
-        });
+            cancellationToken.ThrowIfCancellationRequested();
+            yield return row;
+        }
+
+        metadata["importSummary"] = document.Summary;
     }
 }
