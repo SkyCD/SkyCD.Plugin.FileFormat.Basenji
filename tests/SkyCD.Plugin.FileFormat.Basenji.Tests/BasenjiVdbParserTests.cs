@@ -1,6 +1,6 @@
 using SkyCD.SDK.Capabilities.Catalog;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
