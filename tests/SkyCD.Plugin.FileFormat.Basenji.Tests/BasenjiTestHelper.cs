@@ -115,17 +115,17 @@ public static class BasenjiTestHelper
 
                 -- Folder under Volume 1
                 INSERT INTO Items VALUES (
-                    1, 2, 1, 0, 'Docs', '', '', 'Folder note', 'documents', '', 1, 'Docs', '2024-05-10 12:00:00', -1, 0
+                    1, 2, 1, 0, 'Docs', '', '', 'Folder note', 'documents', '', 1, '/', '2024-05-10 12:00:00', -1, 0
                 );
 
                 -- File under Folder 2
                 INSERT INTO Items VALUES (
-                    1, 3, 2, 1, 'report.pdf', 'application/pdf', '', 'Annual report', 'pdf, report', 'hash-md5-1234', 0, 'Docs/report.pdf', '2024-05-10 12:00:00', -1, 5242880
+                    1, 3, 2, 1, 'report.pdf', 'application/pdf', '', 'Annual report', 'pdf, report', 'hash-md5-1234', 0, '/Docs', '2024-05-10 12:00:00', -1, 5242880
                 );
 
                 -- MP3 File with metadata under Volume 1
                 INSERT INTO Items VALUES (
-                    1, 4, 1, 1, 'song.mp3', 'audio/mpeg', '[5:8:11:9:3:8:115:4]The BandBest HitsSong One2024', 'Favorite song', 'rock', 'hash-song-5678', 0, 'song.mp3', '2024-05-10 12:00:00', -1, 5242880
+                    1, 4, 1, 1, 'song.mp3', 'audio/mpeg', '[5:8:11:9:3:8:115:4]The BandBest HitsSong One2024', 'Favorite song', 'rock', 'hash-song-5678', 0, '/', '2024-05-10 12:00:00', -1, 5242880
                 );
 
                 -- Root item for Volume 2 (Audio CD)

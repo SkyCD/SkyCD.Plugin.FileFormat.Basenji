@@ -2,11 +2,11 @@ using System;
 
 namespace SkyCD.Plugin.FileFormat.Basenji.Exceptions;
 
-/// <summary>
-/// Thrown when a Basenji catalog file is corrupted, unreadable, or not a valid SQLite database structure.
-/// </summary>
-public sealed class BasenjiCorruptFileException(string? reason = null)
-    : InvalidOperationException(
-        string.IsNullOrWhiteSpace(reason)
-            ? "Basenji catalog file is corrupt or unreadable."
-            : $"Basenji catalog file is corrupt or unreadable: {reason}");
+/// <summary>Base class for errors reading a Basenji catalog.</summary>
+public abstract class BasenjiCorruptFileException : InvalidOperationException
+{
+    protected BasenjiCorruptFileException(string message, Exception? innerException = null)
+        : base(message, innerException)
+    {
+    }
+}

@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.SDK.Services;
 using System;
@@ -91,36 +92,30 @@ public static class BasenjiVdbParser
         }
         catch (SqliteException ex)
         {
-            throw new BasenjiCorruptFileException(ex.Message);
+            throw new BasenjiSqliteReadException(ex);
         }
     }
 
     private static void ValidateSqliteHeader(Stream stream)
     {
-        var initialPosition = stream.CanSeek ? stream.Position : -1;
-        var header = new byte[16];
-        var read = stream.Read(header, 0, 16);
-        if (read < 16)
+        if (!stream.CanSeek)
         {
-            throw new BasenjiCorruptFileException("File is empty or truncated.");
+            throw new BasenjiNonSeekableStreamException();
         }
 
-        for (var i = 0; i < SqliteHeader.Length; i++)
+        var initialPosition = stream.Position;
+        Span<byte> header = stackalloc byte[16];
+        if (stream.ReadAtLeast(header, header.Length, false) < header.Length)
         {
-            if (header[i] != SqliteHeader[i])
-            {
-                throw new BasenjiCorruptFileException("File is not a valid SQLite database.");
-            }
+            throw new BasenjiTruncatedFileException();
         }
 
-        if (stream.CanSeek)
+        if (!header.SequenceEqual(SqliteHeader))
         {
-            stream.Position = initialPosition;
+            throw new BasenjiInvalidSqliteHeaderException();
         }
-        else
-        {
-            throw new BasenjiCorruptFileException("Stream does not support seeking.");
-        }
+
+        stream.Position = initialPosition;
     }
 
     private static void ValidateSchema(SqliteConnection connection)
@@ -144,7 +139,7 @@ public static class BasenjiVdbParser
 
         if (requiredTables.Count > 0)
         {
-            throw new BasenjiCorruptFileException($"Database is missing required Basenji tables: {string.Join(", ", requiredTables)}");
+            throw new BasenjiMissingTablesException(string.Join(", ", requiredTables));
         }
     }
 
@@ -156,7 +151,7 @@ public static class BasenjiVdbParser
         using var reader = command.ExecuteReader();
         if (!reader.Read())
         {
-            throw new BasenjiCorruptFileException("DatabaseProperties table is empty.");
+            throw new BasenjiMissingDatabasePropertiesException();
         }
 
         var name = reader.IsDBNull(0) ? string.Empty : reader.GetString(0);
@@ -266,7 +261,7 @@ public static class BasenjiVdbParser
         return list;
     }
 
-    private static (IReadOnlyList<Dictionary<string, object?>> Rows, BasenjiVdbImportSummary Summary) BuildDocument(
+    private static (IReadOnlyList<CatalogRecord> Rows, BasenjiVdbImportSummary Summary) BuildDocument(
         string dbName,
         string dbDesc,
         int dbVersion,
@@ -274,7 +269,7 @@ public static class BasenjiVdbParser
         List<VolumeRecord> volumes,
         List<ItemRecord> items)
     {
-        var rows = new List<Dictionary<string, object?>>();
+        var rows = new List<CatalogRecord>();
         var itemsByVolume = new Dictionary<long, List<ItemRecord>>();
         foreach (var item in items)
         {
@@ -297,8 +292,8 @@ public static class BasenjiVdbParser
             var volumeProps = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
             {
                 ["VolumeId"] = vol.VolumeId.ToString(CultureInfo.InvariantCulture),
-                ["VolumeType"] = isAudioCd ? "AudioCd" : "FileSystem",
-                ["DriveType"] = MapDriveType(vol.DriveType),
+                ["media_type"] = isAudioCd ? "AudioCd" : "FileSystem",
+                [KnownPropertyKeys.DriveType] = MapDriveType(vol.DriveType),
                 ["IsHashed"] = vol.IsHashed ? "true" : "false",
                 ["FilesCount"] = vol.Files.ToString(CultureInfo.InvariantCulture),
                 ["DirsCount"] = vol.Dirs.ToString(CultureInfo.InvariantCulture)
@@ -316,13 +311,12 @@ public static class BasenjiVdbParser
 
             if (!string.IsNullOrWhiteSpace(vol.Description))
             {
-                volumeProps["Description"] = vol.Description;
-                volumeProps["Comment"] = vol.Description;
+                volumeProps[KnownPropertyKeys.Description] = vol.Description;
             }
 
             if (!string.IsNullOrWhiteSpace(vol.Keywords))
             {
-                volumeProps["Keywords"] = vol.Keywords;
+                volumeProps[KnownPropertyKeys.Tags] = vol.Keywords;
             }
 
             if (!string.IsNullOrWhiteSpace(vol.LoanedTo))
@@ -344,30 +338,22 @@ public static class BasenjiVdbParser
 
             if (!string.IsNullOrWhiteSpace(vol.Added))
             {
-                volumeProps["DateAdded"] = vol.Added;
-                volumeProps[KnownPropertyKeys.CreationTime] = vol.Added;
-                volumeProps[KnownPropertyKeys.LastWriteTime] = vol.Added;
+                volumeProps["date_added"] = vol.Added;
             }
 
             if (isAudioCd)
             {
-                volumeProps["Tracks"] = vol.Files.ToString(CultureInfo.InvariantCulture);
                 volumeProps[KnownPropertyKeys.Duration] = vol.Size.ToString(CultureInfo.InvariantCulture);
             }
 
             var volSize = isAudioCd ? 0L : vol.Size;
 
-            var volumeRow = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+            var volumeName = string.IsNullOrWhiteSpace(vol.Title) ? $"Volume {vol.VolumeId}" : vol.Title;
+            rows.Add(new CatalogRecord(volumeNodeId, volumeName, CatalogRecordKind.Media)
             {
-                ["nodeId"] = volumeNodeId,
-                ["parentId"] = null,
-                ["kind"] = "media",
-                ["name"] = string.IsNullOrWhiteSpace(vol.Title) ? $"Volume {vol.VolumeId}" : vol.Title,
-                ["sizeBytes"] = volSize.ToString(CultureInfo.InvariantCulture),
-                ["properties"] = volumeProps
-            };
-
-            rows.Add(volumeRow);
+                Size = volSize,
+                Properties = volumeProps
+            });
 
             if (!itemsByVolume.TryGetValue(vol.VolumeId, out var volumeItemList))
             {
@@ -382,11 +368,11 @@ public static class BasenjiVdbParser
                     rootItemId = item.ItemId;
                     if (!string.IsNullOrWhiteSpace(item.Note))
                     {
-                        volumeProps["Note"] = item.Note;
+                        volumeProps[KnownPropertyKeys.Comment] = item.Note;
                     }
-                    if (!string.IsNullOrWhiteSpace(item.Keywords) && !volumeProps.ContainsKey("Keywords"))
+                    if (!string.IsNullOrWhiteSpace(item.Keywords) && !volumeProps.ContainsKey(KnownPropertyKeys.Tags))
                     {
-                        volumeProps["Keywords"] = item.Keywords;
+                        volumeProps[KnownPropertyKeys.Tags] = item.Keywords;
                     }
                     if (!string.IsNullOrWhiteSpace(item.MetaData))
                     {
@@ -434,13 +420,12 @@ public static class BasenjiVdbParser
 
                 if (!string.IsNullOrWhiteSpace(item.Note))
                 {
-                    itemProps["Note"] = item.Note;
-                    itemProps["Comment"] = item.Note;
+                    itemProps[KnownPropertyKeys.Comment] = item.Note;
                 }
 
                 if (!string.IsNullOrWhiteSpace(item.Keywords))
                 {
-                    itemProps["Keywords"] = item.Keywords;
+                    itemProps[KnownPropertyKeys.Tags] = item.Keywords;
                 }
 
                 if (!string.IsNullOrWhiteSpace(item.Hash))
@@ -449,15 +434,9 @@ public static class BasenjiVdbParser
                     itemProps["Checksum"] = item.Hash;
                 }
 
-                if (!string.IsNullOrWhiteSpace(item.Location))
-                {
-                    itemProps["Location"] = item.Location;
-                }
-
                 if (!string.IsNullOrWhiteSpace(item.LastWriteTime))
                 {
                     itemProps[KnownPropertyKeys.LastWriteTime] = item.LastWriteTime;
-                    itemProps[KnownPropertyKeys.CreationTime] = item.LastWriteTime;
                 }
 
                 if (isLegacySymlink && item.SymLinkTargetId >= 0)
@@ -477,17 +456,18 @@ public static class BasenjiVdbParser
 
                 var itemSize = isAudioTrack || isLegacySymlink ? 0L : item.Size;
 
-                var itemRow = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+                var itemName = string.IsNullOrWhiteSpace(item.Name) ? $"Item {item.ItemId}" : item.Name;
+                // Basenji stores the containing directory relative to the scanned volume.
+                var directory = item.Location.Trim('/');
+                var path = directory.Length == 0 ? itemName : $"{directory}/{itemName}";
+                rows.Add(new CatalogRecord(itemNodeId, itemName,
+                    isFolder ? CatalogRecordKind.Folder : CatalogRecordKind.File)
                 {
-                    ["nodeId"] = itemNodeId,
-                    ["parentId"] = parentNodeId,
-                    ["kind"] = isFolder ? "folder" : "file",
-                    ["name"] = string.IsNullOrWhiteSpace(item.Name) ? $"Item {item.ItemId}" : item.Name,
-                    ["sizeBytes"] = itemSize.ToString(CultureInfo.InvariantCulture),
-                    ["properties"] = itemProps
-                };
-
-                rows.Add(itemRow);
+                    ParentId = parentNodeId,
+                    Path = isAudioTrack ? null : path,
+                    Size = itemSize,
+                    Properties = itemProps
+                });
             }
         }
 

@@ -2,7 +2,6 @@ using SkyCD.SDK.Services;
 using System;
 using System.IO;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
@@ -101,13 +100,7 @@ public sealed class BasenjiVdbPlugin(IPluginTemporaryFileService temporaryFiles)
         foreach (var row in document.Rows)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            yield return new CatalogRecord((string)row["nodeId"]!, (string)row["name"]!,
-                Enum.Parse<CatalogRecordKind>((string)row["kind"]!, ignoreCase: true))
-            {
-                ParentId = row["parentId"] as string,
-                Size = long.Parse((string)row["sizeBytes"]!, CultureInfo.InvariantCulture),
-                Properties = (Dictionary<string, object?>)row["properties"]!
-            };
+            yield return row;
         }
 
         metadata["importSummary"] = document.Summary;
