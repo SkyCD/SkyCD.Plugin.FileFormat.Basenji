@@ -89,5 +89,3 @@ Not supported:
       dotnet test tests/SkyCD.Plugin.FileFormat.Basenji.Tests/SkyCD.Plugin.FileFormat.Basenji.Tests.csproj -c Release
 
   The tests write their own synthetic `.vdb` files, so running them needs no Basenji installation.
-
-Licensed under [MIT](LICENSE). Bundled dependencies keep their own licenses.
