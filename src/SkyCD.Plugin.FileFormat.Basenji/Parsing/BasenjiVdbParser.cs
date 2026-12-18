@@ -289,7 +289,7 @@ public static class BasenjiVdbParser
         {
             var isAudioCd = vol.VolumeType == AudioCdVolumeType;
             var volumeNodeId = $"media:{vol.VolumeId}";
-            var volumeProps = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+            var volumeProps = new SkyCD.SDK.Properties.PropertiesCollection(StringComparer.OrdinalIgnoreCase)
             {
                 ["VolumeId"] = vol.VolumeId.ToString(CultureInfo.InvariantCulture),
                 ["media_type"] = isAudioCd ? "AudioCd" : "FileSystem",
@@ -466,7 +466,7 @@ public static class BasenjiVdbParser
                     ParentId = parentNodeId,
                     Path = isAudioTrack ? null : path,
                     Size = itemSize,
-                    Properties = itemProps
+                    Properties = new SkyCD.SDK.Properties.PropertiesCollection(itemProps)
                 });
             }
         }
