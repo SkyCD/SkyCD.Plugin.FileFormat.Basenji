@@ -63,7 +63,7 @@ Imported from each Basenji catalog:
   `duration` instead of a byte size.
 - **Stored metadata** on an item, such as audio tags and document properties, mapped to named
   properties including `Artist`, `Album`, `Title`, `Year`, `Genre` and `Publisher`. Basenji sometimes
-  holds more than one value for the same field; the plugin joins them with `; `.
+  holds more than one value for the same field; the plugin joins them with a semicolon and a space.
 
 Not supported:
 
