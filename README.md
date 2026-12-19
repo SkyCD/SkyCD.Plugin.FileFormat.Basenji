@@ -4,14 +4,14 @@
 [![Downloads](https://img.shields.io/github/downloads/SkyCD/SkyCD.Plugin.FileFormat.Basenji/total?style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.FileFormat.Basenji/releases)
 [![SkyCD v3.0+](https://img.shields.io/badge/SkyCD-v3.0%2B-blue?style=flat-square)](https://github.com/SkyCD/SkyCD/releases)
 
-# Basenji
+# Basenji Fileformats (readonly)
 
 This plugin lets SkyCD open catalogs made by [Basenji](https://github.com/pulb/basenji), a free
 open source program for [Windows](https://www.microsoft.com/en-us/windows) and Linux that indexes
 media collections, so a disc or a USB stick can be browsed and searched without attaching it. With
 this plugin installed, Basenji catalog files (`.vdb`) appear in SkyCD as an ordinary catalog: you can
 browse the recorded discs and the folders and files on them, and see the details Basenji stored,
-such as sizes, dates, tags and checksums. Importing is read-only: SkyCD never changes the original
+such as sizes, dates, tags and checksums. Opening is read-only: SkyCD never changes the original
 file and cannot save this catalog format back.
 
 ## Installation
@@ -19,7 +19,7 @@ file and cannot save this catalog format back.
 ### From the SkyCD marketplace (recommended)
 
 1. Open SkyCD and go to **Options → Plugins**.
-2. Search for "Basenji" in the marketplace and choose **Install**.
+2. Search for "Basenji Fileformats (readonly)" in the marketplace and choose **Install**.
 3. SkyCD activates the plugin; restart is not required.
 
 ### Manual installation
