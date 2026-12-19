@@ -1,4 +1,6 @@
+using SkyCD.Testing;
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Models;
 using System.Threading.Tasks;
 using SkyCD.SDK.Properties;
 using System.Collections.Generic;
@@ -20,13 +22,14 @@ public sealed class BasenjiVdbParserTests
         {
             await File.WriteAllBytesAsync(path, BasenjiTestHelper.CreateSampleVdbBytes());
             var plugin = new BasenjiVdbPlugin(TestTemporaryFiles.Instance);
-            var result = plugin.ReadAsync(path);
-            var records = await result.Records.ToListAsync();
+            using var result = new InMemoryCatalogRepository();
+            await plugin.ReadAsync(path, result);
+            var records = await result.Items.GetAll().ToListAsync();
 
             var pdf = Assert.Single(records, record => record.Name == "report.pdf");
             Assert.Equal("application/pdf", pdf.Properties[KnownPropertyKeys.MimeType]);
             Assert.Contains(KnownPropertyKeys.LastWriteTime, pdf.Properties.Keys);
-            Assert.Contains("importSummary", result.Metadata.Keys);
+            Assert.Contains("importSummary", result.Properties.Keys);
         }
         finally
         {
@@ -54,7 +57,7 @@ public sealed class BasenjiVdbParserTests
         var media1 = doc.Rows.FirstOrDefault(r => r.Id == "media:1");
         Assert.NotNull(media1);
         Assert.Equal("Backup CD 1", media1.Name);
-        Assert.Equal(CatalogRecordKind.Media, media1.Kind);
+        Assert.Equal(CatalogItemKind.Media, media1.Kind);
         var media1Props = media1.Properties;
         Assert.NotNull(media1Props);
         Assert.Equal("Alice", media1Props["LoanedTo"]);
@@ -70,14 +73,14 @@ public sealed class BasenjiVdbParserTests
         var docs = doc.Rows.FirstOrDefault(r => r.Id == "item:1_2");
         Assert.NotNull(docs);
         Assert.Equal("Docs", docs.Name);
-        Assert.Equal(CatalogRecordKind.Folder, docs.Kind);
+        Assert.Equal(CatalogItemKind.Folder, docs.Kind);
         Assert.Equal("media:1", docs.ParentId);
 
         // Find report.pdf file
         var pdf = doc.Rows.FirstOrDefault(r => r.Id == "item:1_3");
         Assert.NotNull(pdf);
         Assert.Equal("report.pdf", pdf.Name);
-        Assert.Equal(CatalogRecordKind.File, pdf.Kind);
+        Assert.Equal(CatalogItemKind.File, pdf.Kind);
         Assert.Equal("item:1_2", pdf.ParentId);
         var pdfProps = pdf.Properties;
         Assert.NotNull(pdfProps);
@@ -126,10 +129,10 @@ public sealed class BasenjiVdbParserTests
             track => AssertAudioTrack(track, "Track 02", "245"));
     }
 
-    private static void AssertAudioTrack(CatalogRecord track, string name, string duration)
+    private static void AssertAudioTrack(CatalogItem track, string name, string duration)
     {
         Assert.Equal(name, track.Name);
-        Assert.Equal(CatalogRecordKind.File, track.Kind);
+        Assert.Equal(CatalogItemKind.File, track.Kind);
         Assert.Equal(0L, track.Size);
         var properties = track.Properties;
         Assert.Equal(duration, properties[KnownPropertyKeys.Duration]);

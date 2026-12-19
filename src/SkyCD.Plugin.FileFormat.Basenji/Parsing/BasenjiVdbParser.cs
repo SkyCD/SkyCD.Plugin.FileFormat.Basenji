@@ -1,4 +1,5 @@
 using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Models;
 using SkyCD.SDK.Properties;
 using SkyCD.SDK.Services;
 using System;
@@ -261,7 +262,7 @@ public static class BasenjiVdbParser
         return list;
     }
 
-    private static (IReadOnlyList<CatalogRecord> Rows, BasenjiVdbImportSummary Summary) BuildDocument(
+    private static (IReadOnlyList<CatalogItem> Rows, BasenjiVdbImportSummary Summary) BuildDocument(
         string dbName,
         string dbDesc,
         int dbVersion,
@@ -269,7 +270,7 @@ public static class BasenjiVdbParser
         List<VolumeRecord> volumes,
         List<ItemRecord> items)
     {
-        var rows = new List<CatalogRecord>();
+        var rows = new List<CatalogItem>();
         var itemsByVolume = new Dictionary<long, List<ItemRecord>>();
         foreach (var item in items)
         {
@@ -349,7 +350,7 @@ public static class BasenjiVdbParser
             var volSize = isAudioCd ? 0L : vol.Size;
 
             var volumeName = string.IsNullOrWhiteSpace(vol.Title) ? $"Volume {vol.VolumeId}" : vol.Title;
-            rows.Add(new CatalogRecord(volumeNodeId, volumeName, CatalogRecordKind.Media)
+            rows.Add(new CatalogItem(volumeNodeId, volumeName, CatalogItemKind.Media)
             {
                 Size = volSize,
                 Properties = volumeProps
@@ -460,8 +461,8 @@ public static class BasenjiVdbParser
                 // Basenji stores the containing directory relative to the scanned volume.
                 var directory = item.Location.Trim('/');
                 var path = directory.Length == 0 ? itemName : $"{directory}/{itemName}";
-                rows.Add(new CatalogRecord(itemNodeId, itemName,
-                    isFolder ? CatalogRecordKind.Folder : CatalogRecordKind.File)
+                rows.Add(new CatalogItem(itemNodeId, itemName,
+                    isFolder ? CatalogItemKind.Folder : CatalogItemKind.File)
                 {
                     ParentId = parentNodeId,
                     Path = isAudioTrack ? null : path,
