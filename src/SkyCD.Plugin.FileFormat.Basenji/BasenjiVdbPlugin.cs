@@ -1,4 +1,3 @@
-using SkyCD.SDK.FileSystem.Temporary;
 using SkyCD.SDK.Database.Catalog;
 using SkyCD.SDK.Database.Catalog.Items;
 using System;
@@ -19,7 +18,7 @@ namespace SkyCD.Plugin.FileFormat.Basenji;
 /// <summary>
 /// File format capability plugin for importing Basenji .vdb (Volume Database) catalogs.
 /// </summary>
-public sealed class BasenjiVdbPlugin(ITemporaryFileService temporaryFiles) : IFileReaderCapability, IContentAwareFileFormatCapability
+public sealed class BasenjiVdbPlugin : IFileReaderCapability, IContentAwareFileFormatCapability
 {
     private static readonly byte[] SqliteHeader = Encoding.ASCII.GetBytes("SQLite format 3\0");
 
@@ -103,7 +102,7 @@ public sealed class BasenjiVdbPlugin(ITemporaryFileService temporaryFiles) : IFi
     {
         cancellationToken.ThrowIfCancellationRequested();
         await using var source = File.OpenRead(path);
-        var document = await Task.Run(() => BasenjiVdbParser.Parse(temporaryFiles, source,
+        var document = await Task.Run(() => BasenjiVdbParser.Parse(source,
             cancellationToken: cancellationToken), cancellationToken).ConfigureAwait(false);
         foreach (var row in document.Rows)
         {

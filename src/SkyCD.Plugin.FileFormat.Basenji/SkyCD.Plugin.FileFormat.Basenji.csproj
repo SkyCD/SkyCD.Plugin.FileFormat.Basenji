@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
         <EmbeddedResource Include="Translations/*.yaml" />
+        <PackageReference Include="SkyCD.IO.FileSystem" Version="[1.6.0]" PrivateAssets="all" />
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
     </ItemGroup>
     <ItemGroup>
@@ -16,7 +17,7 @@
         <AssemblyTitle>Basenji Fileformats (readonly)</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.6</Version>
+        <Version>0.1.7</Version>
         <PackageId>SkyCD.Plugin.FileFormat.Basenji</PackageId>
         <Description>Open Basenji volume databases (.vdb) in read-only mode.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
