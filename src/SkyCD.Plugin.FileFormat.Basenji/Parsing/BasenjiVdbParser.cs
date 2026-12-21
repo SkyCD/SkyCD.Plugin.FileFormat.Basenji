@@ -1,7 +1,6 @@
 
 using SkyCD.SDK.Database.Catalog.Items;
 using SkyCD.SDK.Database.Catalog.Properties;
-using SkyCD.SDK.FileSystem.Temporary;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,6 +10,9 @@ using System.Threading;
 using Microsoft.Data.Sqlite;
 using SkyCD.Plugin.FileFormat.Basenji.Exceptions;
 using SkyCD.Plugin.FileFormat.Basenji.Models;
+
+using FsDirectory = SkyCD.IO.FileSystem.Directory;
+using FsFile = SkyCD.IO.FileSystem.File;
 
 namespace SkyCD.Plugin.FileFormat.Basenji.Parsing;
 
@@ -28,7 +30,6 @@ public static class BasenjiVdbParser
     private static readonly byte[] SqliteHeader = Encoding.ASCII.GetBytes("SQLite format 3\0");
 
     public static BasenjiVdbReportDocument Parse(
-        ITemporaryFileService temporaryFiles,
         Stream stream,
         IProgress<int>? progress = null,
         CancellationToken cancellationToken = default)
@@ -40,7 +41,9 @@ public static class BasenjiVdbParser
 
         ValidateSqliteHeader(stream);
 
-        using var database = temporaryFiles.CopyFromAsync(stream, "catalog.vdb", cancellationToken).GetAwaiter().GetResult();
+        using var databaseWorkspace = FsDirectory.CreateTempDirectory("skycd-basenji-");
+        using var database = FsFile.CopyToTempFileAsync(stream, databaseWorkspace.GetFilePath("catalog.vdb"), cancellationToken).GetAwaiter().GetResult();
+        database.Stream.Dispose();
 
         try
         {

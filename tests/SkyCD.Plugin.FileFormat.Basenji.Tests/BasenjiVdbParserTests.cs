@@ -21,7 +21,7 @@ public sealed class BasenjiVdbParserTests
         try
         {
             await File.WriteAllBytesAsync(path, BasenjiTestHelper.CreateSampleVdbBytes());
-            var plugin = new BasenjiVdbPlugin(TestTemporaryFiles.Instance);
+            var plugin = new BasenjiVdbPlugin();
             using var result = new InMemoryCatalogRepository();
             await plugin.ReadAsync(path, result);
             var records = await result.Items.GetAll().ToListAsync();
@@ -43,7 +43,7 @@ public sealed class BasenjiVdbParserTests
         var bytes = BasenjiTestHelper.CreateSampleVdbBytes();
         using var stream = new MemoryStream(bytes);
 
-        var doc = BasenjiVdbParser.Parse(TestTemporaryFiles.Instance, stream);
+        var doc = BasenjiVdbParser.Parse(stream);
 
         Assert.NotNull(doc);
         Assert.Equal("My Basenji Collection", doc.Summary.DatabaseName);
@@ -121,7 +121,7 @@ public sealed class BasenjiVdbParserTests
     {
         using var stream = new MemoryStream(BasenjiTestHelper.CreateSampleVdbBytes(legacyAudioItemTypes));
 
-        var doc = BasenjiVdbParser.Parse(TestTemporaryFiles.Instance, stream);
+        var doc = BasenjiVdbParser.Parse(stream);
 
         Assert.Equal(10485760L, doc.Summary.TotalSizeBytes);
         var tracks = doc.Rows.Where(row => Equals(row.ParentId, "media:2"));
@@ -144,7 +144,7 @@ public sealed class BasenjiVdbParserTests
         var bytes = BasenjiTestHelper.CreateUnicodeVdbBytes();
         using var stream = new MemoryStream(bytes);
 
-        var doc = BasenjiVdbParser.Parse(TestTemporaryFiles.Instance, stream);
+        var doc = BasenjiVdbParser.Parse(stream);
 
         Assert.Equal("メディア コレクション (Media Collection)", doc.Summary.DatabaseName);
         Assert.Equal("Описание архива", doc.Summary.DatabaseDescription);
@@ -172,7 +172,7 @@ public sealed class BasenjiVdbParserTests
         var bytes = BasenjiTestHelper.CreateEmptyCatalogVdbBytes();
         using var stream = new MemoryStream(bytes);
 
-        Assert.Throws<BasenjiEmptyCatalogException>(() => BasenjiVdbParser.Parse(TestTemporaryFiles.Instance, stream));
+        Assert.Throws<BasenjiEmptyCatalogException>(() => BasenjiVdbParser.Parse(stream));
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public sealed class BasenjiVdbParserTests
         var bytes = BasenjiTestHelper.CreateUnsupportedVersionVdbBytes(5);
         using var stream = new MemoryStream(bytes);
 
-        Assert.Throws<BasenjiUnsupportedVersionException>(() => BasenjiVdbParser.Parse(TestTemporaryFiles.Instance, stream));
+        Assert.Throws<BasenjiUnsupportedVersionException>(() => BasenjiVdbParser.Parse(stream));
     }
 
     [Fact]
@@ -190,7 +190,7 @@ public sealed class BasenjiVdbParserTests
         var bytes = BasenjiTestHelper.CreateMissingTablesVdbBytes();
         using var stream = new MemoryStream(bytes);
 
-        Assert.Throws<BasenjiMissingTablesException>(() => BasenjiVdbParser.Parse(TestTemporaryFiles.Instance, stream));
+        Assert.Throws<BasenjiMissingTablesException>(() => BasenjiVdbParser.Parse(stream));
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public sealed class BasenjiVdbParserTests
     {
         using var stream = new MemoryStream([1, 2, 3, 4, 5, 6, 7, 8]);
 
-        Assert.Throws<BasenjiTruncatedFileException>(() => BasenjiVdbParser.Parse(TestTemporaryFiles.Instance, stream));
+        Assert.Throws<BasenjiTruncatedFileException>(() => BasenjiVdbParser.Parse(stream));
     }
 
     [Fact]
@@ -206,6 +206,6 @@ public sealed class BasenjiVdbParserTests
     {
         using var stream = new MemoryStream(new byte[16]);
 
-        Assert.Throws<BasenjiInvalidSqliteHeaderException>(() => BasenjiVdbParser.Parse(TestTemporaryFiles.Instance, stream));
+        Assert.Throws<BasenjiInvalidSqliteHeaderException>(() => BasenjiVdbParser.Parse(stream));
     }
 }
