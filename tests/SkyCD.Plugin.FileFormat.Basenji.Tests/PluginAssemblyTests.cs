@@ -1,5 +1,5 @@
-using SkyCD.SDK.Capabilities;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Plugins;
+using SkyCD.SDK.FileSystem.Temporary;
 using Xunit;
 
 namespace SkyCD.Plugin.FileFormat.Basenji.Tests;
@@ -13,6 +13,6 @@ public sealed class PluginAssemblyTests
 
         Assert.Contains(assembly.GetExportedTypes(), type =>
             !type.IsAbstract && type.IsAssignableTo(typeof(IPluginCapability)) &&
-            type.GetConstructor([typeof(IPluginTemporaryFileService)]) is not null);
+            type.GetConstructor([typeof(ITemporaryFileService)]) is not null);
     }
 }
