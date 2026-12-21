@@ -1,5 +1,6 @@
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.FileSystem.Temporary;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -7,8 +8,10 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.FileFormats;
+
+using SkyCD.SDK.FileFormats;
+using SkyCD.SDK.FileFormats.Detection;
+using SkyCD.SDK.FileFormats.Reading;
 using SkyCD.Plugin.FileFormat.Basenji.Parsing;
 
 namespace SkyCD.Plugin.FileFormat.Basenji;
@@ -16,7 +19,7 @@ namespace SkyCD.Plugin.FileFormat.Basenji;
 /// <summary>
 /// File format capability plugin for importing Basenji .vdb (Volume Database) catalogs.
 /// </summary>
-public sealed class BasenjiVdbPlugin(IPluginTemporaryFileService temporaryFiles) : IFileReader, IContentAwareFileFormatCapability
+public sealed class BasenjiVdbPlugin(ITemporaryFileService temporaryFiles) : IFileReaderCapability, IContentAwareFileFormatCapability
 {
     private static readonly byte[] SqliteHeader = Encoding.ASCII.GetBytes("SQLite format 3\0");
 

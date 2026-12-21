@@ -1,7 +1,7 @@
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Models;
-using SkyCD.SDK.Properties;
-using SkyCD.SDK.Services;
+
+using SkyCD.SDK.Database.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Properties;
+using SkyCD.SDK.FileSystem.Temporary;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -28,7 +28,7 @@ public static class BasenjiVdbParser
     private static readonly byte[] SqliteHeader = Encoding.ASCII.GetBytes("SQLite format 3\0");
 
     public static BasenjiVdbReportDocument Parse(
-        IPluginTemporaryFileService temporaryFiles,
+        ITemporaryFileService temporaryFiles,
         Stream stream,
         IProgress<int>? progress = null,
         CancellationToken cancellationToken = default)
@@ -290,7 +290,7 @@ public static class BasenjiVdbParser
         {
             var isAudioCd = vol.VolumeType == AudioCdVolumeType;
             var volumeNodeId = $"media:{vol.VolumeId}";
-            var volumeProps = new SkyCD.SDK.Properties.PropertiesCollection(StringComparer.OrdinalIgnoreCase)
+            var volumeProps = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection(StringComparer.OrdinalIgnoreCase)
             {
                 ["VolumeId"] = vol.VolumeId.ToString(CultureInfo.InvariantCulture),
                 ["media_type"] = isAudioCd ? "AudioCd" : "FileSystem",
@@ -467,7 +467,7 @@ public static class BasenjiVdbParser
                     ParentId = parentNodeId,
                     Path = isAudioTrack ? null : path,
                     Size = itemSize,
-                    Properties = new SkyCD.SDK.Properties.PropertiesCollection(itemProps)
+                    Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection(itemProps)
                 });
             }
         }
